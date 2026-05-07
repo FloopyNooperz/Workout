@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Split</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0a0a0a; color: #e0e0e0; font-family: 'DM Mono', monospace; min-height: 100vh; max-width: 480px; margin: 0 auto; }
+
+  /* Day Strip */
+  .day-strip { display: flex; overflow-x: auto; gap: 6px; padding: 16px 16px 0; scrollbar-width: none; -ms-overflow-style: none; }
+  .day-strip::-webkit-scrollbar { display: none; }
+  .day-btn { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding: 10px 14px; border-radius: 8px; border: 1px solid #222; background: #111; cursor: pointer; min-width: 54px; transition: all 0.15s ease; -webkit-tap-highlight-color: transparent; }
+  .day-btn.active { background: #1a0508; border-color: #c0152a; }
+  .day-btn.rest { opacity: 0.4; }
+  .day-lbl { font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 1.5px; color: #fff; }
+  .day-type { font-size: 8px; letter-spacing: 1px; text-transform: uppercase; margin-top: 3px; color: #555; }
+  .day-btn.active .day-type { color: #c0152a; }
+
+  /* Hero */
+  .hero { padding: 20px 16px 12px; }
+  .hero-day { font-family: 'Bebas Neue', sans-serif; font-size: 48px; letter-spacing: 4px; color: #fff; line-height: 1; }
+  .hero-day span { color: #c0152a; }
+  .hero-meta { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .badge { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 10px; border-radius: 4px; border: 1px solid; }
+  .cardio-tag { font-size: 10px; color: #555; letter-spacing: 0.5px; }
+
+  .accent { height: 1px; background: linear-gradient(90deg, #c0152a, transparent); margin: 0 16px 4px; }
+
+  /* Section header */
+  .section-head { font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; color: #333; padding: 14px 16px 6px; }
+
+  /* Exercise cards */
+  .ex-card { margin: 0 16px 8px; background: #111; border: 1px solid #1e1e1e; border-radius: 8px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .ex-left { flex: 1; min-width: 0; }
+  .ex-name { font-size: 13px; color: #e0e0e0; line-height: 1.4; }
+  .ex-prog { font-size: 10px; color: #444; margin-top: 3px; }
+  .ex-detail { font-size: 11px; color: #888; text-align: right; white-space: nowrap; flex-shrink: 0; padding-top: 1px; }
+
+  /* Rest screen */
+  .rest-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 16px; gap: 10px; }
+  .rest-icon { font-size: 48px; opacity: 0.12; color: #fff; }
+  .rest-label { font-family: 'Bebas Neue', sans-serif; font-size: 36px; letter-spacing: 4px; color: #333; }
+  .rest-sub { font-size: 10px; color: #2a2a2a; letter-spacing: 2px; text-transform: uppercase; }
+
+  .footer { text-align: center; padding: 28px 16px 40px; font-size: 9px; color: #222; letter-spacing: 2px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+
+<div class="day-strip" id="dayStrip"></div>
+<div id="content"></div>
+<div class="footer">Apex Media WI · Progressive Overload Protocol</div>
+
+<script>
+const days = [
+  {
+    id: "mon", label: "MON", day: "Monday", type: "Push", badge: "push", cardio: "Bike 15 min",
+    exercises: [
+      { name: "Seated DB Bench Press", detail: "3×10 @ 50 lbs", prog: "40 → 45 → 50", section: "upper" },
+      { name: "Seated DB Shoulder Press", detail: "3×10 @ 30 lbs", prog: "25 → 30", section: "upper" },
+      { name: "Dips", detail: "3×4–6 @ BW", prog: "3 → 4 → 5 reps", section: "upper" },
+      { name: "Cable Triceps Pushdown", detail: "3×10–12 @ 70 lbs", prog: "50 → 60 → 70", section: "upper" },
+      { name: "Lateral Raise", detail: "3×12 @ 20 lbs", prog: "15 → 20", section: "upper" },
+      { name: "Knee Raises", detail: "3×12", prog: "", section: "upper" },
+      { name: "Barbell Squat", detail: "3×8", prog: "", section: "lower" },
+      { name: "Diagonal Bound w/ Band", detail: "3×10 each", prog: "Band above knees", section: "lower" },
+    ]
+  },
+  {
+    id: "tue", label: "TUE", day: "Tuesday", type: "Pull", badge: "pull", cardio: null,
+    exercises: [
+      { name: "Wide Grip Cable Row", detail: "3×10–12 @ 115 lbs", prog: "108 → 115 → 125", section: "upper" },
+      { name: "Reverse Pull-Ups", detail: "3×4–6 @ BW", prog: "", section: "upper" },
+      { name: "Lat Pulldown", detail: "3×10 @ 120 lbs", prog: "Maintain", section: "upper" },
+      { name: "Face Pulls", detail: "3×15 @ 100 lbs", prog: "", section: "upper" },
+      { name: "DB Curls", detail: "3×12 @ 30 lbs", prog: "Maintain", section: "upper" },
+      { name: "Knee Raises", detail: "3×12", prog: "", section: "upper" },
+      { name: "Hip Hinge Deadlift", detail: "3×8", prog: "", section: "lower" },
+      { name: "Diagonal Bound w/ Band", detail: "3×10 each", prog: "Band above knees", section: "lower" },
+    ]
+  },
+  {
+    id: "wed", label: "WED", day: "Wednesday", type: "Rest", badge: "rest", cardio: null, exercises: []
+  },
+  {
+    id: "thu", label: "THU", day: "Thursday", type: "Stack", badge: "stack", cardio: null,
+    exercises: [
+      { name: "Reverse Pull-Ups → Dips", detail: "3 rounds · 6–8 / 4–6", prog: "No rest between", section: "upper" },
+      { name: "Lateral Raise", detail: "3×12 @ 20 lbs", prog: "Maintain", section: "upper" },
+      { name: "Overhead Cable Triceps", detail: "3×10 @ 60 lbs", prog: "50 → 60", section: "upper" },
+      { name: "Face Pulls", detail: "3×15 @ 100 lbs", prog: "", section: "upper" },
+      { name: "Knee Raises", detail: "3×12", prog: "", section: "upper" },
+      { name: "Split Squat", detail: "3×8 @ 35 lbs", prog: "25 → 30 → 35", section: "lower" },
+      { name: "Ball Squat Jump", detail: "3×6", prog: "", section: "lower" },
+    ]
+  },
+  {
+    id: "fri", label: "FRI", day: "Friday", type: "Pull", badge: "pull", cardio: null,
+    exercises: [
+      { name: "Narrow Grip Cable Row", detail: "3×8–10 @ 125 lbs", prog: "Progressive load", section: "upper" },
+      { name: "Lat Pulldown", detail: "3×10 @ 120 lbs", prog: "Maintain", section: "upper" },
+      { name: "Rear Delt Raise", detail: "3×12 @ 15 lbs", prog: "Maintain", section: "upper" },
+      { name: "DB Hammer Curls", detail: "3×10 @ 30 lbs", prog: "Maintain", section: "upper" },
+      { name: "Knee Raises", detail: "3×12", prog: "", section: "upper" },
+      { name: "Barbell Squat", detail: "3×8", prog: "", section: "lower" },
+      { name: "Hip Hinge Deadlift", detail: "3×8", prog: "", section: "lower" },
+      { name: "Diagonal Bound w/ Band", detail: "3×10 each", prog: "Band above knees", section: "lower" },
+    ]
+  },
+  {
+    id: "sat", label: "SAT", day: "Saturday", type: "Rest", badge: "rest", cardio: null, exercises: []
+  },
+  {
+    id: "sun", label: "SUN", day: "Sunday", type: "Rest", badge: "rest", cardio: null, exercises: []
+  },
+];
+
+const badgeStyles = {
+  push:  { bg: "#2a0a0e", color: "#e01a32", border: "#5a1020" },
+  stack: { bg: "#1e0a10", color: "#c9475a", border: "#3d1020" },
+  pull:  { bg: "#1a1a1a", color: "#888",    border: "#333" },
+  rest:  { bg: "#111",    color: "#444",    border: "#222" },
+};
+
+let activeId = "mon";
+
+function render() {
+  // Day strip
+  const strip = document.getElementById("dayStrip");
+  strip.innerHTML = days.map(d => `
+    <button class="day-btn${d.type === "Rest" ? " rest" : ""}${d.id === activeId ? " active" : ""}" onclick="setDay('${d.id}')">
+      <span class="day-lbl">${d.label}</span>
+      <span class="day-type">${d.type}</span>
+    </button>
+  `).join("");
+
+  // Content
+  const day = days.find(d => d.id === activeId);
+  const bs = badgeStyles[day.badge] || badgeStyles.rest;
+  const upper = day.exercises.filter(e => e.section === "upper");
+  const lower = day.exercises.filter(e => e.section === "lower");
+  const hasLower = lower.length > 0;
+
+  // Split day name for red last 3 chars
+  const dname = day.day;
+  const heroName = dname.slice(0, -3) + '<span>' + dname.slice(-3) + '</span>';
+
+  let html = `
+    <div class="hero">
+      <div class="hero-day">${heroName}</div>
+      <div class="hero-meta">
+        <span class="badge" style="background:${bs.bg};color:${bs.color};border-color:${bs.border}">${day.type}</span>
+        ${day.cardio ? `<span class="cardio-tag">· ${day.cardio}</span>` : ""}
+      </div>
+    </div>
+    <div class="accent"></div>
+  `;
+
+  if (day.type === "Rest") {
+    html += `
+      <div class="rest-screen">
+        <div class="rest-icon">◯</div>
+        <div class="rest-label">Rest Day</div>
+        <div class="rest-sub">Recover · Hydrate · Sleep</div>
+      </div>
+    `;
+  } else {
+    if (upper.length > 0) {
+      if (hasLower) html += `<div class="section-head">Upper Body</div>`;
+      upper.forEach(ex => {
+        html += `
+          <div class="ex-card">
+            <div class="ex-left">
+              <div class="ex-name">${ex.name}</div>
+              ${ex.prog ? `<div class="ex-prog">${ex.prog}</div>` : ""}
+            </div>
+            <div class="ex-detail">${ex.detail}</div>
+          </div>
+        `;
+      });
+    }
+    if (hasLower) {
+      html += `<div class="section-head">Lower Body</div>`;
+      lower.forEach(ex => {
+        html += `
+          <div class="ex-card">
+            <div class="ex-left">
+              <div class="ex-name">${ex.name}</div>
+              ${ex.prog ? `<div class="ex-prog">${ex.prog}</div>` : ""}
+            </div>
+            <div class="ex-detail">${ex.detail}</div>
+          </div>
+        `;
+      });
+    }
+  }
+
+  document.getElementById("content").innerHTML = html;
+}
+
+function setDay(id) {
+  activeId = id;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
